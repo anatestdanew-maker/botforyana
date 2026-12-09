@@ -1238,7 +1238,8 @@ def parse_social_program_conditions_rows(
         for index, row in enumerate(rows)
         if is_table_header(row)
     ]
-for index, row in enumerate(rows):
+    
+    for index, row in enumerate(rows):
         row_text = " | ".join(row)
 
         if (
@@ -1258,7 +1259,22 @@ for index, row in enumerate(rows):
         "У вкладці умов знайдено %s структурних блоків програм.",
         len(headers),
     )
+    logger.warning("=== ПЕРЕВІРКА ЗАГОЛОВКІВ УМОВ ===")
 
+    for index, row in enumerate(rows):
+        row_text = " | ".join(clean_text(value) for value in row)
+
+        if any(
+            word in normalize(row_text)
+            for word in ["надії", "наді", "кітруд"]
+        ):
+            logger.warning(
+                "РЯДОК УМОВ №%s: %r",
+                index + 1,
+                row,
+            )
+
+    logger.warning("=== КІНЕЦЬ ПЕРЕВІРКИ ===")
     for block_index, header_index in enumerate(headers):
         next_header = (
             headers[block_index + 1]
