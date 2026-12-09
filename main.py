@@ -1238,43 +1238,12 @@ def parse_social_program_conditions_rows(
         for index, row in enumerate(rows)
         if is_table_header(row)
     ]
-    
-    for index, row in enumerate(rows):
-        row_text = " | ".join(row)
-
-        if (
-            "ключ надії" in normalize(row_text)
-            or "1-я уп" in normalize(row_text)
-            or "1-а уп" in normalize(row_text)
-        ):
-            logger.warning(
-                "ДІАГНОСТИКА КЛЮЧ НАДІЇ: рядок=%s, дані=%r, "
-                "розпізнаний заголовок=%s",
-                index + 1,
-                row,
-                is_table_header(row),
-            )
 
     logger.info(
         "У вкладці умов знайдено %s структурних блоків програм.",
         len(headers),
     )
-    logger.warning("=== ПЕРЕВІРКА ЗАГОЛОВКІВ УМОВ ===")
 
-    for index, row in enumerate(rows):
-        row_text = " | ".join(clean_text(value) for value in row)
-
-        if any(
-            word in normalize(row_text)
-            for word in ["надії", "наді", "кітруд"]
-        ):
-            logger.warning(
-                "РЯДОК УМОВ №%s: %r",
-                index + 1,
-                row,
-            )
-
-    logger.warning("=== КІНЕЦЬ ПЕРЕВІРКИ ===")
     for block_index, header_index in enumerate(headers):
         next_header = (
             headers[block_index + 1]
@@ -1384,20 +1353,6 @@ def parse_social_program_conditions_rows(
 
 def load_social_program_conditions() -> dict[str, dict[str, Any]]:
     rows = social_conditions_sheet.get_all_values()
-    for i, row in enumerate(rows):
-    if any("ключ надії" in normalize(cell) for cell in row):
-        logger.warning(
-            "СИРИЙ РЯДОК КЛЮЧ НАДІЇ №%s: %r",
-            i + 1,
-            row,
-        )
-
-        for j in range(max(0, i - 1), min(len(rows), i + 5)):
-            logger.warning(
-                "СИРИЙ РЯДОК №%s: %r",
-                j + 1,
-                rows[j],
-            )
     return parse_social_program_conditions_rows(rows)
 
 
