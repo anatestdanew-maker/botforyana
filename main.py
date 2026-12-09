@@ -1238,6 +1238,21 @@ def parse_social_program_conditions_rows(
         for index, row in enumerate(rows)
         if is_table_header(row)
     ]
+for index, row in enumerate(rows):
+        row_text = " | ".join(row)
+
+        if (
+            "ключ надії" in normalize(row_text)
+            or "1-я уп" in normalize(row_text)
+            or "1-а уп" in normalize(row_text)
+        ):
+            logger.warning(
+                "ДІАГНОСТИКА КЛЮЧ НАДІЇ: рядок=%s, дані=%r, "
+                "розпізнаний заголовок=%s",
+                index + 1,
+                row,
+                is_table_header(row),
+            )
 
     logger.info(
         "У вкладці умов знайдено %s структурних блоків програм.",
