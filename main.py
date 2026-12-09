@@ -1148,16 +1148,33 @@ def parse_social_program_conditions_rows(
         limit_text = normalize(value_at(row, 2))
         product_text = normalize(value_at(row, 3))
         discount_text = normalize(value_at(row, 4))
+        second_package_text = normalize(value_at(row, 5))
 
-        # Підтримуємо варіанти «Ліміт уп/картка», «Ліміт уп/карта» тощо.
         has_limit = "ліміт" in limit_text and (
             "уп" in limit_text or "карт" in limit_text
         )
+
         has_product = (
             "препарат" in product_text
             and "дозув" in product_text
         )
-        has_discount = "зниж" in discount_text
+
+        # Стандартний формат або формат із розподілом
+        # знижки за першою та другою упаковками.
+        has_discount = (
+            "зниж" in discount_text
+            or (
+                "уп" in discount_text
+                and (
+                    "1" in discount_text
+                    or "перш" in discount_text
+                )
+                and (
+                    "2" in second_package_text
+                    or "друг" in second_package_text
+                )
+            )
+        )
 
         return has_limit and has_product and has_discount
 
@@ -1272,9 +1289,31 @@ def parse_social_program_conditions_rows(
 
             limit_value = clean_text(value_at(row, 2))
             product = clean_text(value_at(row, 3))
-            discount = clean_text(value_at(row, 4))
+
+            discount_first = clean_text(value_at(row, 4))
+            discount_second = clean_text(value_at(row, 5))
+
+            if (
+                "уп" in normalize(value_at(rows[header_index], 4))
+                and "1" in normalize(value_at(rows[header_index], 4))
+            ):
+                discount_parts = []
+
+                if discount_first:
+                    discount_parts.append(
+                        f"1-а уп.: {discount_first}"
+                    )
+
+                if discount_second:
+                    discount_parts.append(
+                        f"2-а уп.: {discount_second}"
+                    )
+
+                discount = "; ".join(discount_parts)
+            else:
+                discount = discount_first
+
             status = clean_text(value_at(row, 11))
-            category = clean_text(value_at(row, 12))
 
             if not product:
                 continue
