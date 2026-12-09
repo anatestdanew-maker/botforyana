@@ -1384,6 +1384,20 @@ def parse_social_program_conditions_rows(
 
 def load_social_program_conditions() -> dict[str, dict[str, Any]]:
     rows = social_conditions_sheet.get_all_values()
+    for i, row in enumerate(rows):
+    if any("ключ надії" in normalize(cell) for cell in row):
+        logger.warning(
+            "СИРИЙ РЯДОК КЛЮЧ НАДІЇ №%s: %r",
+            i + 1,
+            row,
+        )
+
+        for j in range(max(0, i - 1), min(len(rows), i + 5)):
+            logger.warning(
+                "СИРИЙ РЯДОК №%s: %r",
+                j + 1,
+                rows[j],
+            )
     return parse_social_program_conditions_rows(rows)
 
 
